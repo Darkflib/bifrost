@@ -15,6 +15,10 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@fa2e9d605c4eeb9fcad4c99c224cee0c6c7f3594 # v2.16.0
@@ -22,13 +26,16 @@ jobs:
           egress-policy: block
           allowed-endpoints: >
             api.github.com:443
+            darkflib.github.io:443
+            fulcio.sigstore.dev:443
             get.helm.sh:443
             github.com:443
-            maximhq.github.io:443
             proxy.golang.org:443
             release-assets.githubusercontent.com:443
+            rekor.sigstore.dev:443
             storage.googleapis.com:443
             sum.golang.org:443
+            tuf-repo-cdn.sigstore.dev:443
             uploads.github.com:443
 
       - name: Checkout
@@ -93,12 +100,26 @@ jobs:
           cd helm-charts
           helm package bifrost
 
+      - name: Generate Helm chart checksum
+        run: |
+          cd helm-charts
+          sha256sum bifrost-${{ steps.chart-version.outputs.version }}.tgz \
+            > bifrost-${{ steps.chart-version.outputs.version }}.tgz.sha256
+          cat bifrost-${{ steps.chart-version.outputs.version }}.tgz.sha256
+
+      - name: Attest Helm chart provenance
+        if: steps.check-release.outputs.exists == 'false'
+        uses: actions/attest-build-provenance@62fc1d596301d0ab9914e1fec14dc5c8d93f65cd # v3.2.0
+        with:
+          subject-path: helm-charts/bifrost-${{ steps.chart-version.outputs.version }}.tgz
+
       - name: Create GitHub Release
         if: steps.check-release.outputs.exists == 'false'
         run: |
           cd helm-charts
           gh release create "helm-chart-v${{ steps.chart-version.outputs.version }}" \
             bifrost-${{ steps.chart-version.outputs.version }}.tgz \
+            bifrost-${{ steps.chart-version.outputs.version }}.tgz.sha256 \
             --title "Helm Chart v${{ steps.chart-version.outputs.version }}" \
             --notes "Helm chart release for Bifrost v${{ steps.chart-version.outputs.version }}"
         env:
@@ -108,12 +129,12 @@ jobs:
         run: |
           cd helm-charts
           # Download existing index if it exists
-          curl -sLO https://maximhq.github.io/bifrost/helm-charts/index.yaml || true
+          curl -sLO https://darkflib.github.io/bifrost/helm-charts/index.yaml || true
           # Merge with new chart only if index.yaml exists
           if [ -f index.yaml ]; then
-            helm repo index . --url https://github.com/maximhq/bifrost/releases/download/helm-chart-v${{ steps.chart-version.outputs.version }} --merge index.yaml
+            helm repo index . --url https://github.com/darkflib/bifrost/releases/download/helm-chart-v${{ steps.chart-version.outputs.version }} --merge index.yaml
           else
-            helm repo index . --url https://github.com/maximhq/bifrost/releases/download/helm-chart-v${{ steps.chart-version.outputs.version }}
+            helm repo index . --url https://github.com/darkflib/bifrost/releases/download/helm-chart-v${{ steps.chart-version.outputs.version }}
           fi
 
       - name: Deploy to GitHub Pages

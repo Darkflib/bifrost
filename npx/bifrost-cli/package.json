@@ -1,5 +1,5 @@
 {
-    "name": "@maximhq/bifrost-cli",
+    "name": "@darkflib/bifrost-cli",
     "version": "1.0.1",
     "description": "Bifrost CLI - Use any harness + any models through Bifrost gateway with full observability and governance",
     "keywords": [
@@ -11,10 +11,10 @@
         "bifrost",
         "ai-gateway"
     ],
-    "homepage": "https://github.com/maximhq/bifrost",
+    "homepage": "https://github.com/darkflib/bifrost",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/maximhq/bifrost.git"
+        "url": "git+https://github.com/darkflib/bifrost.git"
     },
     "license": "Apache-2.0",
     "author": "Maxim HQ",

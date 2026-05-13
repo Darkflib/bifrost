@@ -56,4 +56,27 @@ for platform in "${platforms[@]}"; do
   cd "$PROJECT_ROOT"
 done
 
+# Stage flat release assets and aggregate checksums for the GitHub Release.
+# Per-platform binaries are copied to dist/release/ with a name encoding the
+# version and platform, so they're directly uploadable via `gh release upload`
+# and verifiable with `sha256sum -c checksums.txt`.
+RELEASE_DIR="$PROJECT_ROOT/dist/release"
+mkdir -p "$RELEASE_DIR"
+
+for platform in "${platforms[@]}"; do
+  IFS='/' read -r GOOS GOARCH <<< "$platform"
+  src_name="bifrost"
+  dst_ext=""
+  if [[ "$GOOS" = "windows" ]]; then
+    src_name="bifrost.exe"
+    dst_ext=".exe"
+  fi
+  cp "$PROJECT_ROOT/dist/$GOOS/$GOARCH/$src_name" \
+     "$RELEASE_DIR/bifrost-cli-v${VERSION}-${GOOS}-${GOARCH}${dst_ext}"
+done
+
+(cd "$RELEASE_DIR" && shasum -a 256 bifrost-cli-v${VERSION}-* | sort > checksums.txt)
+echo "📜 Aggregated checksums:"
+cat "$RELEASE_DIR/checksums.txt"
+
 echo "✅ All CLI binaries built successfully"

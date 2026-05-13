@@ -5,7 +5,7 @@ fi
 
 VERSION="$1"
 REGISTRY="docker.io"
-ACCOUNT="maximhq"
+ACCOUNT="darkflib"
 IMAGE_NAME="bifrost"
 IMAGE="${REGISTRY}/${ACCOUNT}/${IMAGE_NAME}"
 

@@ -65,6 +65,50 @@
   - **Plugin Security**: Only use plugins from trusted sources. Plugins execute within the
   request pipeline and have access to request/response data.
 
+  ## Verifying Releases
+
+  All release artifacts from this repository are signed with Sigstore-backed
+  GitHub build attestations (SLSA build provenance + CycloneDX SBOM, for
+  container images). Each attestation binds the artifact to the exact workflow
+  run and commit SHA that produced it, and is recorded in the public Rekor
+  transparency log.
+
+  ### Docker images
+
+  ```bash
+  # Verify provenance and SBOM for a multi-arch tag
+  gh attestation verify oci://docker.io/darkflib/bifrost:v<VERSION> \
+    --repo darkflib/bifrost
+
+  # Equivalent with cosign
+  cosign verify-attestation --type slsaprovenance \
+    --certificate-identity-regexp '^https://github.com/darkflib/bifrost/' \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+    docker.io/darkflib/bifrost:v<VERSION>
+  ```
+
+  ### CLI binaries (GitHub Releases)
+
+  ```bash
+  # Download the binary and checksums.txt from the release page, then:
+  sha256sum -c checksums.txt
+  gh attestation verify ./bifrost-cli-v<VERSION>-linux-amd64 --repo darkflib/bifrost
+  ```
+
+  ### Helm chart
+
+  ```bash
+  sha256sum -c bifrost-<VERSION>.tgz.sha256
+  gh attestation verify ./bifrost-<VERSION>.tgz --repo darkflib/bifrost
+  ```
+
+  ### npm packages
+
+  ```bash
+  npm install @darkflib/bifrost
+  npm audit signatures   # validates OIDC trusted-publishing provenance
+  ```
+
   ## Disclosure Policy
 
   We follow a coordinated disclosure process:

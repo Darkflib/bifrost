@@ -110,9 +110,9 @@ jobs:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           VERSION="${{ steps.extract-version.outputs.version }}"
-          echo "Publishing @maximhq/bifrost@${VERSION} to npm..."
-          if npm view @maximhq/bifrost@"${VERSION}" version >/dev/null 2>&1; then
-            echo "@maximhq/bifrost@${VERSION} already exists on npm. Skipping publish."
+          echo "Publishing @darkflib/bifrost@${VERSION} to npm..."
+          if npm view @darkflib/bifrost@"${VERSION}" version >/dev/null 2>&1; then
+            echo "@darkflib/bifrost@${VERSION} already exists on npm. Skipping publish."
             exit 0
           fi
           
@@ -157,8 +157,8 @@ jobs:
             TITLE="**NPX Package Published**"
             STATUS="Success"
             VERSION_LINE="**Version**: \`${{ steps.extract-version.outputs.version }}\`"
-            PACKAGE_LINE="**Package**: \`@maximhq/bifrost\`"
-            NPM_LINK="**[View on npm](https://www.npmjs.com/package/@maximhq/bifrost)**"
+            PACKAGE_LINE="**Package**: \`@darkflib/bifrost\`"
+            NPM_LINK="**[View on npm](https://www.npmjs.com/package/@darkflib/bifrost)**"
             MESSAGE="$TITLE\n**Status**: $STATUS\n$VERSION_LINE\n$PACKAGE_LINE\n$NPM_LINK\n**Tag**: \`${{ steps.extract-version.outputs.full-tag }}\`\n**Commit**: \`${{ github.sha }}\`\n**Author**: ${AUTHOR}\n**[View Workflow Run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})**"
           else
             TITLE="**NPX Package Publish Failed**"
@@ -222,9 +222,9 @@ jobs:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           VERSION="${{ steps.extract-version.outputs.version }}"
-          echo "Publishing @maximhq/bifrost-cli@${VERSION} to npm..."
-          if npm view @maximhq/bifrost-cli@"${VERSION}" version >/dev/null 2>&1; then
-            echo "@maximhq/bifrost-cli@${VERSION} already exists on npm. Skipping publish."
+          echo "Publishing @darkflib/bifrost-cli@${VERSION} to npm..."
+          if npm view @darkflib/bifrost-cli@"${VERSION}" version >/dev/null 2>&1; then
+            echo "@darkflib/bifrost-cli@${VERSION} already exists on npm. Skipping publish."
             exit 0
           fi
           
@@ -277,10 +277,10 @@ jobs:
           Install or run via npx:
 
           \`\`\`bash
-          npx -y @maximhq/bifrost-cli
+          npx -y @darkflib/bifrost-cli
           \`\`\`
 
-          - [View on npm](https://www.npmjs.com/package/@maximhq/bifrost-cli)
+          - [View on npm](https://www.npmjs.com/package/@darkflib/bifrost-cli)
           - [Documentation](https://docs.getbifrost.ai/quickstart/cli/getting-started)" \
             --latest=false \
             ${PRERELEASE_FLAG}
@@ -294,7 +294,7 @@ jobs:
           COMMIT_AUTHOR="$(git log -1 --pretty=%an || true)"
           if [ -n "$COMMIT_AUTHOR" ]; then AUTHOR="$COMMIT_AUTHOR"; fi
           if [ "${{ job.status }}" = "success" ]; then
-            MESSAGE="**NPX Bifrost CLI Published**\n**Status**: Success\n**Version**: \`${{ steps.extract-version.outputs.version }}\`\n**Package**: \`@maximhq/bifrost-cli\`\n**[View on npm](https://www.npmjs.com/package/@maximhq/bifrost-cli)**\n**Commit**: \`${{ github.sha }}\`\n**Author**: ${AUTHOR}\n**[View Workflow Run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})**"
+            MESSAGE="**NPX Bifrost CLI Published**\n**Status**: Success\n**Version**: \`${{ steps.extract-version.outputs.version }}\`\n**Package**: \`@darkflib/bifrost-cli\`\n**[View on npm](https://www.npmjs.com/package/@darkflib/bifrost-cli)**\n**Commit**: \`${{ github.sha }}\`\n**Author**: ${AUTHOR}\n**[View Workflow Run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})**"
           else
             MESSAGE="**NPX Bifrost CLI Publish Failed**\n**Status**: Failed\n**Commit**: \`${{ github.sha }}\`\n**Author**: ${AUTHOR}\n**[View Workflow Run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})**"
           fi

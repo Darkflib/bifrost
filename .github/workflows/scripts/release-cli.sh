@@ -120,6 +120,14 @@ npx @maximhq/bifrost --cli-version v$VERSION
 ---
 _This release was automatically created._"
 
+RELEASE_DIR="$REPO_ROOT/dist/release"
+RELEASE_ASSETS=()
+if [ -d "$RELEASE_DIR" ]; then
+  while IFS= read -r -d '' asset; do
+    RELEASE_ASSETS+=("$asset")
+  done < <(find "$RELEASE_DIR" -maxdepth 1 -type f \( -name 'bifrost-cli-v*' -o -name 'checksums.txt' \) -print0)
+fi
+
 if gh release view "$TAG_NAME" >/dev/null 2>&1; then
   echo "ℹ️ GitHub release $TAG_NAME already exists. Skipping."
 else
@@ -127,7 +135,8 @@ else
   gh release create "$TAG_NAME" \
     --title "$TITLE" \
     --notes "$BODY" \
-    ${PRERELEASE_FLAG}
+    ${PRERELEASE_FLAG} \
+    "${RELEASE_ASSETS[@]}"
 fi
 
 echo "✅ Bifrost CLI released successfully"
